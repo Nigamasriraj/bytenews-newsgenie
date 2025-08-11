@@ -510,3 +510,32 @@ def chatbot_response(request):
 
     except json.JSONDecodeError:
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
+# Add these imports at the top of final_bytenews/newsgenie-django/news/views.py
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+from .models import Article, ArticleFeedback # Make sure ArticleFeedback is imported
+
+
+
+@login_required
+def article_feedback(request, article_id):
+    """
+    Handles the submission of 'Useful'/'Not Useful' feedback for an article.
+    """
+    article = get_object_or_404(Article, id=article_id)
+    is_useful = request.POST.get('feedback') == 'useful'
+
+    feedback, created = ArticleFeedback.objects.update_or_create(
+        user=request.user,
+        article=article,
+        defaults={'is_useful': is_useful}
+    )
+
+    if created:
+        messages.success(request, "Thank you for your feedback!")
+    else:
+        messages.info(request, "Your feedback has been updated.")
+
+    # --- THIS IS THE FIX ---
+    # Change 'article-detail' to 'news:detail' to match your app's namespace
+    return redirect('news:detail', pk=article.id)

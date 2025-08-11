@@ -132,3 +132,16 @@ class FAQ(models.Model):
     class Meta:
         verbose_name = "FAQ / Chatbot Entry"
         verbose_name_plural = "FAQ / Chatbot Entries"
+# Add this at the end of final_bytenews/newsgenie-django/news/models.py
+
+class ArticleFeedback(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    article = models.ForeignKey(Article, on_delete=models.CASCADE)
+    is_useful = models.BooleanField()
+
+    class Meta:
+        # This ensures a user can only give one piece of feedback per article
+        unique_together = ('user', 'article')
+
+    def __str__(self):
+        return f"{self.user.username} - {self.article.title} - {'Useful' if self.is_useful else 'Not Useful'}"
